@@ -1,20 +1,12 @@
 name: check
-on:
-  workflow_dispatch:
-  push:
-    branches: ["main"]
-    tags-ignore: ["**"]
-  pull_request:
-  schedule:
-    - cron: "0 8 * * *"
-
+on: push
 concurrency:
   group: check-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
@@ -42,12 +34,16 @@ jobs:
           cache-dependency-glob: "pyproject.toml"
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Install tox
-        run: uv tool install --python-preference only-managed --python 3.13 tox --with tox-uv
+        run: uv tool install --python-preference only-managed --python 3.13 tox 
+          --with tox-uv
       - name: Install Python
-        if: (startsWith(matrix.env, '3.') || startsWith(matrix.env, 'pypy-')) && matrix.env != '3.13'
-        run: uv python install --python-preference only-managed ${{ matrix.env }}
+        if: (startsWith(matrix.env, '3.') || startsWith(matrix.env, 'pypy-')) &&
+          matrix.env != '3.13'
+        run: uv python install --python-preference only-managed ${{ matrix.env 
+          }}
       - name: Setup test suite
-        run: tox run -vv --notest --skip-missing-interpreters false -e ${{ matrix.env }}
+        run: tox run -vv --notest --skip-missing-interpreters false -e ${{ 
+          matrix.env }}
       - name: Run test suite
         run: tox run --skip-pkg-install -e ${{ matrix.env }}
         env:
